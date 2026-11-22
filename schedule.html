@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>11월 수업 시간표 — 오요가</title>
-<meta name="description" content="오요가 11월 정규 수업 시간표. 평일과 토요일 수업, 대강 안내, 수업 설명을 한곳에서 봐요.">
+<title>수업 시간표 — 오요가</title>
+<meta name="description" content="오요가 정규 수업 시간표. 평일과 토요일 수업, 대강 안내, 수업 설명을 한곳에서 봐요.">
 <link rel="canonical" href="https://www.oyoga.kr/schedule.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오요가">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://www.oyoga.kr/schedule.html">
-<meta property="og:title" content="11월 수업 시간표 — 오요가">
-<meta property="og:description" content="오요가 11월 정규 수업 시간표. 평일과 토요일 수업, 대강 안내, 수업 설명을 한곳에서 봐요.">
+<meta property="og:title" content="수업 시간표 — 오요가">
+<meta property="og:description" content="오요가 정규 수업 시간표. 평일과 토요일 수업, 대강 안내, 수업 설명을 한곳에서 봐요.">
 <meta property="og:image" content="https://www.oyoga.kr/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -82,6 +82,11 @@
 .sat .w { font-size: 14px; color: var(--mute); }
 .sat .off { font-family: var(--kr); font-size: 19px; color: var(--mute); }
 @media (min-width: 900px) { .sats { grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); } .sat { padding: 22px 18px 28px; border-left: 1px solid var(--line); } .sat:first-child { border-left: 0; padding-left: 0; } .sat ul li { grid-template-columns: 1fr; } }
+
+/* 공식 시간표 이미지 */
+.official-poster img { display: block; width: min(100%, 720px); height: auto; }
+.official-poster .official-notes { max-width: 64ch; margin-top: 24px; line-height: 1.7; }
+.official-poster .official-notes p + p { margin-top: .7em; }
 
 /* 수업 설명 */
 .cl-grid { display: grid; gap: 40px; }
@@ -159,15 +164,25 @@
 
 <main id="main">
   <header class="phead" data-intro>
-    <span class="meta">November 2026</span>
-    <h1><span class="line-mask"><span>11월 시간표</span></span></h1>
+    <span class="meta">Schedule</span>
+    <h1><span class="line-mask"><span>수업 시간표</span></span></h1>
     <div class="side"><a class="ulink" id="srcLink" href="https://blog.naver.com/ojyyoga/224459405555">블로그 원문</a></div>
-    <p class="lead">11월 2일 월요일부터 새 시간표가 적용돼요. 수업은 앱으로 미리 예약해 주세요.</p>
+    <p class="lead">수업 일정은 예약 앱 또는 카카오톡으로 확인해 주세요.</p>
   </header>
 
   <section class="today" aria-labelledby="tdTitle">
     <h2 id="tdTitle"></h2>
     <ul class="tlist" id="tdList"></ul>
+  </section>
+
+  <section class="sec official-poster" id="officialPoster" aria-labelledby="officialTitle" hidden style="display:none">
+    <div class="sec-head">
+      <h2 id="officialTitle">공식 시간표</h2>
+      <a class="ulink" id="officialLink" href="https://blog.naver.com/ojyyoga">오요가 블로그 원문 보기</a>
+    </div>
+    <img id="officialImage" alt="">
+    <p id="officialImageError" hidden>이미지를 열 수 없어요. 위의 블로그 원문에서 확인해 주세요.</p>
+    <div class="official-notes" id="officialNotes"></div>
   </section>
 
   <section class="sec" aria-labelledby="ntTitle">
@@ -247,6 +262,7 @@
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 
 <script src="js/data.js"></script>
+<script src="js/official-schedule.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
@@ -254,6 +270,46 @@
 <script>
 (() => {
   const S = OYS, D = S.D, img = S.img, now = S.seoulNow(), $ = (id) => document.getElementById(id);
+  const expired = now.date > D.SCHEDULE.to;
+  const poster = window.OY_OFFICIAL_SCHEDULE;
+  const month = now.date.slice(0, 7);
+  const showPoster = expired && poster && poster.month === month;
+  const head = document.querySelector(".phead");
+  head.querySelector(".meta").textContent = expired ? "Schedule update" : new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(D.SCHEDULE.from + "T00:00:00Z"));
+  head.querySelector("h1 .line-mask span").textContent = expired ? "새 시간표 준비 중" : `${D.SCHEDULE.month} 시간표`;
+  head.querySelector(".lead").textContent = expired
+    ? "새 시간표를 확인 중이에요. 수업 일정과 예약 가능 여부는 예약 앱 또는 카카오톡으로 확인해 주세요."
+    : `${S.mdKo(D.SCHEDULE.from)} ${S.DOW[S.dow(D.SCHEDULE.from)]}요일부터 적용돼요. 수업은 앱으로 미리 예약해 주세요.`;
+  document.title = expired ? "수업 시간표 준비 중 — 오요가" : `${D.SCHEDULE.month} 수업 시간표 — 오요가`;
+  if (expired) {
+    $("srcLink").textContent = "지난 시간표 원문";
+    for (const id of ["week", "sat"]) { $(id).hidden = true; $(id).style.display = "none"; }
+  }
+  if (showPoster) {
+    const label = `${Number(month.slice(5))}월 시간표`;
+    head.querySelector(".meta").textContent = "Schedule";
+    head.querySelector("h1 .line-mask span").textContent = label;
+    head.querySelector(".lead").textContent = "오요가가 공지한 이번 달 시간표예요. 수업과 휴강 안내를 아래에서 확인해 주세요.";
+    document.title = `${label} — 오요가`;
+    $("srcLink").href = $("officialLink").href = poster.url;
+    $("srcLink").textContent = "블로그 원문";
+    const section = $("officialPoster"), image = $("officialImage");
+    image.alt = `오요가 ${label} 이미지. 아래 공지와 블로그 원문에서 추가 안내를 확인할 수 있어요.`;
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      image.style.display = "none";
+      $("officialImageError").hidden = false;
+    }, { once: true });
+    image.src = poster.image;
+    for (const line of poster.paragraphs) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = line;
+      $("officialNotes").append(paragraph);
+    }
+    section.hidden = false;
+    section.style.display = "";
+    $("tdTitle").closest(".today").style.display = "none";
+  }
   const end = (c) => S.fromMin(S.toMin(c.t) + c.len);
   const nx = S.nextClass(now);
 
@@ -275,10 +331,11 @@
 
   /* ---------- 알아 두세요 ---------- */
   const ds = (n) => n.until ? `${S.md(n.d)}–<br>${S.md(n.until)}` : S.md(n.d);
-  $("notes").innerHTML = D.SCHEDULE.notices.map((n) => `<li><span class="d">${ds(n)}</span><b>${n.t}</b><p>${n.body}</p></li>`).join("")
+  $("notes").innerHTML = (expired ? [] : D.SCHEDULE.notices).map((n) => `<li><span class="d">${ds(n)}</span><b>${n.t}</b><p>${n.body}</p></li>`).join("")
     + D.SCHEDULE.rules.map((r, i) => `<li><span class="k">${i ? "입장" : "예약"}</span><b>${i ? "5분 전에 들어와요" : "앱으로 미리 예약해요"}</b><p>${r}</p></li>`).join("");
 
   /* ---------- 평일 표: 원래 시간표처럼 길게 이어지는 수업은 두 칸을 차지한다 ---------- */
+  if (!expired) {
   const SLOTS = ["10:00", "11:30", "PT", "19:00", "20:20", "21:30"];
   const slotOf = (t) => t === "20:15" ? 4 : SLOTS.indexOf(t);
   // 이번 주 날짜: 오늘이 주말이면 다음 주
@@ -293,7 +350,7 @@
       const r = slotOf(c.t), nextSlotTaken = list.some((o) => slotOf(o.t) === r + 1);
       const span = c.len > 60 && !nextSlotTaken && SLOTS[r + 1] && SLOTS[r + 1] !== "PT" ? 2 : 1;
       for (let k = 0; k < span; k++) used.add(r + k);
-      const orig = D.WEEK[w][j].w, sub = D.SUBS.find((x) => x.dow === w && (x.after ? S.toMin(c.t) >= S.toMin(x.after) : S.toMin(c.t) < S.toMin(x.before)));
+      const orig = D.WEEK[w][j].w, sub = D.SUBS.find((x) => x.dow === w && d <= x.until && (x.after ? S.toMin(c.t) >= S.toMin(x.after) : S.toMin(c.t) < S.toMin(x.before)));
       const isNext = nx && nx.date === d && nx.c.t === c.t;
       const subLine = sub ? `<span class="sub">${S.md(sub.until)}까지 ${sub.who} 선생님</span>` : "";
       html += `<div class="cell${r === 0 ? " first" : ""}${d === now.date ? " is-today" : ""}${isNext ? " is-next" : ""}" style="grid-column:${w + 1};grid-row:${r + 2} / span ${span}">
@@ -311,7 +368,7 @@
     tabs.querySelectorAll(".day").forEach((b, k) => { b.setAttribute("aria-selected", String(k === w - 1)); b.tabIndex = k === w - 1 ? 0 : -1; });
     rows.setAttribute("aria-labelledby", "d" + w);
     rows.innerHTML = S.classesOn(d).list.map((c, j) => {
-      const orig = D.WEEK[w][j].w, sub = D.SUBS.find((x) => x.dow === w && (x.after ? S.toMin(c.t) >= S.toMin(x.after) : S.toMin(c.t) < S.toMin(x.before)));
+      const orig = D.WEEK[w][j].w, sub = D.SUBS.find((x) => x.dow === w && d <= x.until && (x.after ? S.toMin(c.t) >= S.toMin(x.after) : S.toMin(c.t) < S.toMin(x.before)));
       const x = [c.len !== 60 ? `${c.t}–${end(c)}` : "", c.note, sub ? `${S.md(sub.until)}까지 ${sub.who} 선생님` : ""].filter(Boolean).join(", ");
       return `<li><div class="row"><span class="t">${c.t}</span><span class="n">${c.n}</span><span class="w">${orig}</span>${x ? `<span class="x">${x}</span>` : ""}</div></li>`;
     }).join("");
@@ -322,8 +379,10 @@
   });
   const tw = S.dow(now.date); pick(tw >= 1 && tw <= 5 ? tw : 1);
 
+  }
+
   /* ---------- 토요일 ---------- */
-  $("sats").innerHTML = Object.entries(D.SAT).filter(([d]) => d >= D.SCHEDULE.from).map(([d, list]) => `<article class="sat"><h3>${S.md(d)}<small>토요일</small></h3>${list ? `<ul>${list.map((c) => `<li><span class="t">${c.len !== 60 ? `${c.t}–${end(c)}` : c.t}</span><b>${c.n}</b><span class="w">${c.w}</span></li>`).join("")}</ul>` : `<p class="off">이날은 쉬어요.</p>`}</article>`).join("");
+  $("sats").innerHTML = Object.entries(D.SAT).filter(([d]) => !expired && d >= D.SCHEDULE.from && d <= D.SCHEDULE.to).map(([d, list]) => `<article class="sat"><h3>${S.md(d)}<small>토요일</small></h3>${list ? `<ul>${list.map((c) => `<li><span class="t">${c.len !== 60 ? `${c.t}–${end(c)}` : c.t}</span><b>${c.n}</b><span class="w">${c.w}</span></li>`).join("")}</ul>` : `<p class="off">이날은 쉬어요.</p>`}</article>`).join("");
 
   /* ---------- 수업 설명 ---------- */
   const inMonth = {};
@@ -338,9 +397,9 @@
   const order = ["하타", "빈야사", "크라마 플로우", "아쉬탕가", "인요가", "회복요가", "교정요가", "로우플라잉", "플라잉 베이직", "쉼요가", "싱잉볼"].filter((n) => inMonth[n]);
   $("clCount").textContent = `Classes ${order.length}`;
   const list = $("clList"), frame = $("pvFrame");
-  const when = (n) => [...inMonth[n].slots.values()].map((s) => `<span>${s}</span>`).join("");
+  const when = (n) => expired ? "" : [...inMonth[n].slots.values()].map((s) => `<span>${s}</span>`).join("");
   list.innerHTML = order.map((n) => {
-    const c = D.CLASSES[n], days = [...inMonth[n].days].sort((a, b) => a - b).map((w) => S.DOW[w]).join(" ");
+    const c = D.CLASSES[n], days = expired ? "" : [...inMonth[n].days].sort((a, b) => a - b).map((w) => S.DOW[w]).join(" ");
     return `<li><button class="cl-row" type="button" data-n="${n}" aria-expanded="false"><span class="n">${n}</span><span class="dy">${days}</span></button>
       <div class="inline"><div class="ph"><img src="${img(c.img)}" alt="" loading="lazy"></div><p>${c.desc}${c.draft ? '<span class="tag">초안</span>' : ""}</p><div class="when">${when(n)}</div>${c.src ? `<a class="src" href="${D.LINKS.blog(c.src)}">블로그 원문</a>` : ""}</div></li>`;
   }).join("");

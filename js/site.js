@@ -31,8 +31,8 @@ window.OYS = (() => {
   /* ---------- 시간표 ---------- */
   function classesOn(date) {
     const w = dow(date);
-    if (w === 0) return { list: [], off: "sunday" };
     if (date > D.SCHEDULE.to) return { list: [], off: "unknown" }; // 다음 달 시간표를 아직 넣지 않았다
+    if (w === 0) return { list: [], off: "sunday" };
     if (w === 6) {
       if (!(date in D.SAT)) return { list: [], off: "unknown" };
       return D.SAT[date] ? { list: D.SAT[date].map((c) => ({ ...c })) } : { list: [], off: "holiday" };
