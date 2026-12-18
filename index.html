@@ -500,10 +500,11 @@
   $("mini").innerHTML = ["awareness", "rhythm"].map((k) => { const s = D.STORIES[k]; return `<li><a href="story.html?s=${k}"><div class="ph"><img src="${img(s.img)}" alt="" loading="lazy"></div><div><b>${s.title}</b><span>${s.sub}</span></div></a></li>`; }).join("");
 
   /* ---------- 인스타그램과 블로그 ---------- */
-  // 인스타그램은 아직 연동 전이라 사이트 사진으로 채운다. 사진과 글은 IG를 직접 고친다.
+  // 인스타그램은 연동하지 않고 사이트 사진으로 채운다(2026-12 결정). 사진과 문구는 IG를 직접 고친다.
+  // 첫 문구는 SCHEDULE.month를 따라 달마다 바뀌고, 나머지는 날짜가 지나도 맞는 문구만 쓴다.
   // 블로그는 /api/blog 가 네이버 블로그 최근 글을 준다. 받기 전이나 못 받았을 때는 JOURNAL에서
   // 원문 번호(src)가 있는 최근 글 4개(지난달 시간표 글은 뺌)를 보여 준다.
-  const IG = [["film/namaste", "12월 시간표가 나왔어요"], ["blog/treepose", "2027 상반기 지도자 과정 모집"], ["film/circle", "토요 오픈클래스"], ["film/savasana", "쉼요가, 목요일 저녁"], ["blog/flying", "플라잉 베이직"], ["film/studio", "애오개 스튜디오의 아침"]];
+  const IG = [["film/namaste", `${D.SCHEDULE.month} 시간표가 나왔어요`], ["blog/treepose", "2027 상반기 지도자 과정 모집"], ["film/circle", "토요일 오전 수업"], ["film/savasana", "쉼요가, 목요일 저녁"], ["blog/flying", "플라잉 베이직"], ["film/studio", "애오개 스튜디오의 아침"]];
   $("ig").innerHTML = IG.map(([k, c]) => `<li><a href="${D.LINKS.insta}" aria-label="인스타그램에서 보기: ${c}"><img src="${img(k)}" alt="" loading="lazy"><span class="cap">${c}</span></a></li>`).join("");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const blogRow = (p) => `<li><a href="${D.LINKS.blog(p.no)}"><span class="m"><span>${S.ymd(p.d)}</span><span>${esc(p.cat)}</span></span><b>${esc(p.t)}</b><span class="ph"><img src="${esc(p.img || img("film/studio"))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span></a></li>`;
