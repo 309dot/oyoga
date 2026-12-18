@@ -39,8 +39,11 @@
 .ahero-side { display: grid; gap: 14px; justify-items: start; }
 .ahero-side .when { font-size: 15px; color: rgba(246, 244, 239, .86); }
 .ahero-side .when .num { display: block; font-size: 32px; line-height: 1.1; color: var(--white); }
-.status { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
-.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1px solid currentColor; }
+.status { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; word-break: keep-all; }
+.status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1px solid currentColor; }
+.status.two { align-items: flex-start; }
+.status.two::before { margin-top: .5em; }
+.status .ulink { white-space: nowrap; }
 .status.live::before { background: currentColor; }
 .ahero .ulink { color: var(--white); }
 @media (min-width: 900px) { .ahero-copy { grid-template-columns: 8fr 4fr; align-items: end; bottom: 44px; } .ahero-side { justify-self: end; } }
@@ -435,7 +438,7 @@
   else if (now.date <= J.end) { st.textContent = `지금 제주에서 진행 중, ${gap(J.start, now.date) + 1}일째`; st.classList.add("live"); }
   else {
     const Se = A.seoul;
-    if (Se.start && now.date < Se.start) st.innerHTML = `제주 과정은 끝났어요. 다음은 <a class="ulink" href="#seoul">${Se.term} 서울 주말 과정</a>, ${S.mdKo(Se.start)}에 시작해요.`;
+    if (Se.start && now.date < Se.start) { st.innerHTML = `<span>제주 과정은 끝났어요.<br>다음은 <a class="ulink" href="#seoul">${Se.term} 서울 주말 과정</a>, ${S.mdKo(Se.start)}에 시작해요.</span>`; st.classList.add("two"); }
     else st.textContent = "이번 과정은 끝났어요. 다음 과정은 상담으로 알려 드려요.";
     $("infoMeta").textContent = "지난 과정, 2026 하반기 제주";
   }
