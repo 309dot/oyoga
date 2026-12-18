@@ -4,7 +4,8 @@
 //                        no 원문 번호(logNo), t 제목, d 올린 날(서울, YYYY-MM-DD), cat 분류, img 썸네일(없으면 null)
 //
 // - 모바일 블로그의 글 목록 API를 먼저 쓴다(Referer 머리글이 있어야 답한다). 안 되면 RSS에서 제목과 날짜만 가져온다.
-// - 시간표 글은 가장 최근 것 하나만 남긴다. 지난달 시간표가 목록을 차지하지 않게 하려는 것이다.
+// - 시간표 글은 가장 최근 것 하나만 남기고, 그 글도 이번 달이나 다음 달 시간표일 때만 쓴다(서울 기준).
+//   새 달 시간표가 늦게 올라와도 지난달 시간표가 목록에 남지 않게 하려는 것이다.
 // - 제목 앞의 검색용 말("마포 아현동 요가 | 오요가스튜디오 | …")과 이모지는 뗀다. 본문은 가져오지 않는다.
 // - CDN이 30분 동안 응답을 쓰고, 네이버가 안 될 때는 하루 안의 지난 응답을 쓴다.
 //   다 실패하면 502를 주고, 화면은 사이트 자료(js/data.js 의 JOURNAL)로 그린 목록을 그대로 둔다.
@@ -85,15 +86,20 @@ async function fromRss() {
   });
 }
 
-function tidy(posts, n) {
+const kstMonth = () => new Date(Date.now() + 9 * 3600e3).getUTCMonth() + 1;
+
+function tidy(posts, n, month = kstMonth()) {
+  const next = (month % 12) + 1;
   const out = [];
-  let hasSchedule = false;
+  let seenSchedule = false;
   for (const p of posts) {
     const t = cleanTitle(p.t);
     if (!t || !/^\d{6,}$/.test(String(p.no || ''))) continue;
     if (p.catNo === SCHEDULE_CAT || /^\d{1,2}월 (수업 )?시간표$/.test(t)) {
-      if (hasSchedule) continue;
-      hasSchedule = true;
+      if (seenSchedule) continue;
+      seenSchedule = true;
+      const m = Number((t.match(/^(\d{1,2})월/) || [])[1]);
+      if (m && m !== month && m !== next) continue;
     }
     out.push({ no: String(p.no), t, d: p.d, cat: CAT[p.catNo] || '', img: p.img });
     if (out.length >= n) break;
@@ -133,4 +139,5 @@ export default async function handler(req, res) {
   send(res, 200, { posts }, 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400');
 }
 
+// 로컬에서 node 로 시험할 때 쓴다
 export { tidy, cleanTitle, fromList, fromRss };

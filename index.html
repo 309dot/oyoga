@@ -507,11 +507,16 @@
   $("ig").innerHTML = IG.map(([k, c]) => `<li><a href="${D.LINKS.insta}" aria-label="인스타그램에서 보기: ${c}"><img src="${img(k)}" alt="" loading="lazy"><span class="cap">${c}</span></a></li>`).join("");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const blogRow = (p) => `<li><a href="${D.LINKS.blog(p.no)}"><span class="m"><span>${S.ymd(p.d)}</span><span>${esc(p.cat)}</span></span><b>${esc(p.t)}</b><span class="ph"><img src="${esc(p.img || img("film/studio"))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span></a></li>`;
+  const showBlog = (ps) => {
+    $("bl").innerHTML = ps.map(blogRow).join("");
+    // 네이버가 사진을 막거나 못 주면 사이트 사진으로 바꾼다
+    $("bl").querySelectorAll("img").forEach((el) => el.addEventListener("error", () => { el.src = img("film/studio"); }, { once: true }));
+  };
   const nowSch = `${D.SCHEDULE.month} 시간표`;
-  $("bl").innerHTML = D.JOURNAL.filter((j) => j.src && (!/^\d+월 시간표$/.test(j.t) || j.t === nowSch)).slice(0, 4).map((j) => blogRow({ no: j.src, t: j.t, d: j.d, cat: j.cat, img: img(j.img) })).join("");
+  showBlog(D.JOURNAL.filter((j) => j.src && (!/^\d+월 시간표$/.test(j.t) || j.t === nowSch)).slice(0, 4).map((j) => ({ no: j.src, t: j.t, d: j.d, cat: j.cat, img: img(j.img) })));
   fetch("/api/blog?n=4").then((r) => (r.ok ? r.json() : null)).then((d) => {
     const ps = (d && Array.isArray(d.posts) ? d.posts : []).filter((p) => p && /^\d{6,}$/.test(p.no) && p.t && /^\d{4}-\d{2}-\d{2}$/.test(p.d));
-    if (ps.length) $("bl").innerHTML = ps.map(blogRow).join("");
+    if (ps.length) showBlog(ps);
   }).catch(() => {});
 
   /* ---------- 장면: 서울 → 제주, 물결 잡음으로 녹아 넘어간다 (D) ---------- */
