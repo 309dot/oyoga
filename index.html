@@ -500,12 +500,19 @@
   $("mini").innerHTML = ["awareness", "rhythm"].map((k) => { const s = D.STORIES[k]; return `<li><a href="story.html?s=${k}"><div class="ph"><img src="${img(s.img)}" alt="" loading="lazy"></div><div><b>${s.title}</b><span>${s.sub}</span></div></a></li>`; }).join("");
 
   /* ---------- 인스타그램과 블로그 ---------- */
-  // 아직 연동 전이라 사이트 자료로 채운다. 인스타그램 사진과 글은 IG를 직접 고치고,
-  // 블로그는 JOURNAL에서 원문 번호(src)가 있는 최근 글 4개를 쓰되 지난달 시간표 글은 뺀다.
+  // 인스타그램은 아직 연동 전이라 사이트 사진으로 채운다. 사진과 글은 IG를 직접 고친다.
+  // 블로그는 /api/blog 가 네이버 블로그 최근 글을 준다. 받기 전이나 못 받았을 때는 JOURNAL에서
+  // 원문 번호(src)가 있는 최근 글 4개(지난달 시간표 글은 뺌)를 보여 준다.
   const IG = [["film/namaste", "12월 시간표가 나왔어요"], ["blog/treepose", "2027 상반기 지도자 과정 모집"], ["film/circle", "토요 오픈클래스"], ["film/savasana", "쉼요가, 목요일 저녁"], ["blog/flying", "플라잉 베이직"], ["film/studio", "애오개 스튜디오의 아침"]];
   $("ig").innerHTML = IG.map(([k, c]) => `<li><a href="${D.LINKS.insta}" aria-label="인스타그램에서 보기: ${c}"><img src="${img(k)}" alt="" loading="lazy"><span class="cap">${c}</span></a></li>`).join("");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const blogRow = (p) => `<li><a href="${D.LINKS.blog(p.no)}"><span class="m"><span>${S.ymd(p.d)}</span><span>${esc(p.cat)}</span></span><b>${esc(p.t)}</b><span class="ph"><img src="${esc(p.img || img("film/studio"))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span></a></li>`;
   const nowSch = `${D.SCHEDULE.month} 시간표`;
-  $("bl").innerHTML = D.JOURNAL.filter((j) => j.src && (!/^\d+월 시간표$/.test(j.t) || j.t === nowSch)).slice(0, 4).map((j) => `<li><a href="${D.LINKS.blog(j.src)}"><span class="m"><span>${S.ymd(j.d)}</span><span>${j.cat}</span></span><b>${j.t}</b><span class="ph"><img src="${img(j.img)}" alt="" loading="lazy"></span></a></li>`).join("");
+  $("bl").innerHTML = D.JOURNAL.filter((j) => j.src && (!/^\d+월 시간표$/.test(j.t) || j.t === nowSch)).slice(0, 4).map((j) => blogRow({ no: j.src, t: j.t, d: j.d, cat: j.cat, img: img(j.img) })).join("");
+  fetch("/api/blog?n=4").then((r) => (r.ok ? r.json() : null)).then((d) => {
+    const ps = (d && Array.isArray(d.posts) ? d.posts : []).filter((p) => p && /^\d{6,}$/.test(p.no) && p.t && /^\d{4}-\d{2}-\d{2}$/.test(p.d));
+    if (ps.length) $("bl").innerHTML = ps.map(blogRow).join("");
+  }).catch(() => {});
 
   /* ---------- 장면: 서울 → 제주, 물결 잡음으로 녹아 넘어간다 (D) ---------- */
   const SRC = ["night/studio", "night/circle", "night/forest", "night/pavilion"].map(img), N = SRC.length;
