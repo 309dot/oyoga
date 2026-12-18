@@ -243,14 +243,14 @@
   <header class="phead" data-intro>
     <span class="meta" id="count">Teachers</span>
     <h1><span class="line-mask"><span>선생님</span></span></h1>
-    <div class="side"><a class="ulink" href="schedule.html">11월 시간표</a></div>
+    <div class="side"><a class="ulink" href="schedule.html" data-mo="{m} 시간표">12월 시간표</a></div>
     <p class="lead">각자의 문장으로 수련을 안내해요. 이번 달 수업 시간은 시간표에서 바로 가져와요.</p>
   </header>
 
   <div class="sec tp">
     <nav class="idx" id="idx" aria-label="선생님 이름"></nav>
     <div>
-      <section class="grp" aria-labelledby="g1"><h2 id="g1">11월에 만나는 선생님</h2><p>평일과 토요일 정규 수업을 이끄는 분들이에요.</p><div id="main1"></div></section>
+      <section class="grp" aria-labelledby="g1"><h2 id="g1" data-mo="{m}에 만나는 선생님">12월에 만나는 선생님</h2><p>평일과 토요일 정규 수업을 이끄는 분들이에요.</p><div id="main1"></div></section>
       <section class="grp" id="with" aria-labelledby="g2"><h2 id="g2">지도자 과정과 대강</h2><p>지도자 과정의 철학 수업과, 찬드라 선생님이 제주에 있는 동안의 수업을 맡아요.</p><div id="main2"></div></section>
     </div>
   </div>
@@ -263,7 +263,7 @@
         <p>1회 체험으로 먼저 들어 보세요. 체험 뒤 등록하면 체험비는 빼 드려요.</p>
         <div class="acts">
           <a class="pill pill-light" href="https://m.booking.naver.com/booking/6/bizes/957774/items/5238615" data-cursor="예약">체험 수업 예약</a>
-          <a class="ulink" href="schedule.html">11월 시간표</a>
+          <a class="ulink" href="schedule.html" data-mo="{m} 시간표">12월 시간표</a>
         </div>
       </div>
       <figure class="band-fig">
@@ -316,7 +316,7 @@
       <div class="txt">
         <h3>${t.n}${meta ? `<small>${meta}</small>` : ""}</h3>
         ${t.q ? `<blockquote>${t.q}</blockquote>` : `<p class="none">소개 글을 준비하고 있어요.</p>`}
-        ${rows ? `<p class="slots-h">11월 수업</p><ul class="slots">${rows}</ul>` : ""}
+        ${rows ? `<p class="slots-h">${D.SCHEDULE.month} 수업</p><ul class="slots">${rows}</ul>` : ""}
         ${subNote}
         <div class="acts">${rows ? `<a class="ulink" href="${D.LINKS.book}">체험 수업 예약</a>` : ""}${t.src ? `<a class="ulink" href="${D.LINKS.blog(t.src)}">블로그 소개 글</a>` : ""}</div>
       </div>

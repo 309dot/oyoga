@@ -281,9 +281,9 @@
 
     <section class="sec week" id="week" aria-labelledby="wkTitle">
       <div class="sec-head">
-        <span class="meta">11월 시간표</span>
+        <span class="meta" data-mo="{m} 시간표">12월 시간표</span>
         <h2 id="wkTitle">이번 주 수업</h2>
-        <p>11월 2일부터 새 시간표예요. 수업은 앱으로 미리 예약해요.</p>
+        <p data-mo="{from}부터 새 시간표예요. 수업은 앱으로 미리 예약해요.">12월 1일부터 새 시간표예요. 수업은 앱으로 미리 예약해요.</p>
       </div>
       <div class="days" id="days" role="tablist" aria-label="날짜"></div>
       <div class="wk-grid">
@@ -291,7 +291,7 @@
           <ul class="rows" id="wkRows" role="tabpanel" aria-labelledby="wkTitle"></ul>
           <div class="wk-foot">
             <p id="wkPt"></p>
-            <div class="acts"><a class="ulink" href="schedule.html">11월 시간표 전체</a><a class="ulink" href="schedule.html#classes">수업 설명</a></div>
+            <div class="acts"><a class="ulink" href="schedule.html" data-mo="{m} 시간표 전체">12월 시간표 전체</a><a class="ulink" href="schedule.html#classes">수업 설명</a></div>
           </div>
         </div>
         <div class="pv" aria-hidden="true">
@@ -307,7 +307,7 @@
       <div class="fallbacks" id="fallback"><img class="fallback on" src="assets/night/studio.jpg" alt=""><img class="fallback" src="assets/night/circle.jpg" alt="" loading="lazy"><img class="fallback" src="assets/night/forest.jpg" alt="" loading="lazy"><img class="fallback" src="assets/night/pavilion.jpg" alt="" loading="lazy"></div>
       <canvas id="gl" aria-hidden="true"></canvas>
       <div class="shade"></div>
-      <div class="scene-txt" data-i="0"><span class="meta">Seoul, Aeogae 37.55°N</span><h2 class="t">Seoul</h2><p class="k">애오개, 매일의 원점</p><p class="d">애오개역 앞 스튜디오. 평일 아침과 저녁, 토요일 오전에 수업이 열려요.</p><a class="go ulink" href="schedule.html">11월 시간표</a></div>
+      <div class="scene-txt" data-i="0"><span class="meta">Seoul, Aeogae 37.55°N</span><h2 class="t">Seoul</h2><p class="k">애오개, 매일의 원점</p><p class="d">애오개역 앞 스튜디오. 평일 아침과 저녁, 토요일 오전에 수업이 열려요.</p><a class="go ulink" href="schedule.html" data-mo="{m} 시간표">12월 시간표</a></div>
       <div class="scene-txt" data-i="1"><span class="meta">Since 2017</span><p class="t">Together</p><p class="k">같은 호흡으로</p><p class="d">열 분의 선생님과 매일의 수련자들. 처음이어도 괜찮아요.</p><a class="go ulink" href="teachers.html">선생님</a></div>
       <div class="scene-txt" data-i="2"><span class="meta">Jeju, O-rest 33.4°N</span><p class="t">Jeju</p><p class="k">제주, 쉼의 원점</p><p class="d">삼나무 숲과 바다 사이에서 일상을 벗어나 쉬고, 수련에 깊이 머물러요.</p></div>
       <div class="scene-txt" data-i="3"><span class="meta">Teacher training 11.08–11.22</span><p class="t">Retreat</p><p class="k">14박 15일, 제주 리트릿 TTC</p><p class="d">요가 철학과 해부학, 명상과 티칭을 함께 살며 배우는 200시간이에요.</p><a class="go ulink" href="academy.html">지도자 과정</a></div>
@@ -323,7 +323,7 @@
       <div class="sec-head">
         <span class="meta" id="teCount">Teachers</span>
         <h2 id="teTitle">선생님</h2>
-        <p>11월 시간표에 함께하는 분들이에요. 이름 옆은 이번 달 수업하는 요일.</p>
+        <p data-mo="{m} 시간표에 함께하는 분들이에요. 이름 옆은 이번 달 수업하는 요일.">12월 시간표에 함께하는 분들이에요. 이름 옆은 이번 달 수업하는 요일.</p>
       </div>
       <ul class="tidx" id="tidx"></ul>
       <p class="t-more"><span id="tWith"></span><a class="ulink" href="teachers.html">선생님 모두 보기</a></p>
@@ -338,7 +338,7 @@
       <div class="jr">
         <a class="feat" id="feat" href="story.html?s=silence" data-cursor="읽기"></a>
         <div class="jside">
-          <div><h3 class="meta" id="newsTitle">11월 소식</h3><ul class="news" id="news"></ul></div>
+          <div><h3 class="meta" id="newsTitle" data-mo="{m} 소식">12월 소식</h3><ul class="news" id="news"></ul></div>
           <div><h3 class="meta">수련 노트</h3><ul class="mini" id="mini"></ul></div>
         </div>
       </div>
@@ -413,10 +413,10 @@
   }
   tabs.innerHTML = days.map(({ date, i }, k) => `<button class="day${i === 0 ? " is-today" : ""}" type="button" role="tab" id="tab${k}" aria-selected="false" aria-controls="wkRows" aria-label="${S.mdKo(date)} ${S.DOW[S.dow(date)]}요일${i === 0 ? ", 오늘" : ""}"><b>${S.DOW[S.dow(date)]}</b><span>${Number(date.slice(8))}</span></button>`).join("");
   function pick(k) {
-    const { date, i } = days[k], { list, off } = S.classesOn(date);
+    const { date, i } = days[k], { list, off, msg } = S.classesOn(date);
     tabs.querySelectorAll(".day").forEach((b, j) => { b.setAttribute("aria-selected", String(j === k)); b.tabIndex = j === k ? 0 : -1; });
     rows.setAttribute("aria-labelledby", "tab" + k);
-    if (!list.length) { rows.innerHTML = `<li class="row-empty"><b>${off === "holiday" ? "이날은 쉬어요." : "아직 시간표가 없어요."}</b></li>`; return; }
+    if (!list.length) { rows.innerHTML = `<li class="row-empty"><b>${off === "holiday" ? "이날은 쉬어요." : off === "special" ? msg : "아직 시간표가 없어요."}</b></li>`; return; }
     const nextT = i === 0 && nx && nx.i === 0 ? nx.c.t : null;
     rows.innerHTML = list.map((c, j) => {
       const past = i === 0 && now.min >= S.toMin(c.t) + c.len;

@@ -33,9 +33,12 @@ window.OYS = (() => {
     const w = dow(date);
     if (date > D.SCHEDULE.to) return { list: [], off: "unknown" }; // 다음 달 시간표를 아직 넣지 않았다
     if (w === 0) return { list: [], off: "sunday" };
+    if (D.CLOSED && D.CLOSED[date]) return { list: [], off: "holiday", why: D.CLOSED[date] };
     if (w === 6) {
       if (!(date in D.SAT)) return { list: [], off: "unknown" };
-      return D.SAT[date] ? { list: D.SAT[date].map((c) => ({ ...c })) } : { list: [], off: "holiday" };
+      const v = D.SAT[date];
+      if (typeof v === "string") return { list: [], off: "special", msg: v }; // 오픈클래스처럼 따로 안내하는 날
+      return v ? { list: v.map((c) => ({ ...c })) } : { list: [], off: "holiday" };
     }
     const list = (D.WEEK[w] || []).map((c) => {
       const s = D.SUBS.find((x) => x.dow === w && date <= x.until && (x.after ? toMin(c.t) >= toMin(x.after) : toMin(c.t) < toMin(x.before)));
@@ -330,6 +333,13 @@ window.OYS = (() => {
     motion();
     footMark();
   }
+
+  // data-mo="{m} 시간표" 같은 글자를 이번 달 시간표(D.SCHEDULE)에 맞춰 채운다. 달이 바뀌어도 HTML을 고치지 않게.
+  try {
+    document.querySelectorAll("[data-mo]").forEach((el) => {
+      el.textContent = el.dataset.mo.replace("{m}", D.SCHEDULE.month).replace("{from}", mdKo(D.SCHEDULE.from));
+    });
+  } catch (e) {}
 
   return { D, reduce, desktop, fine, img, seoulNow, toMin, fromMin, pad, DOW, dow, addDays, md, mdKo, ymd, josa,
     classesOn, nextClass, whenWord, weekDays, monthOf, weeklyOf, floatImages, fogGL, markSVG, drawMark, go, start, get lenis() { return lenis; }, refresh: () => chrome.update && chrome.update() };

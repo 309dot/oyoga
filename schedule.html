@@ -166,7 +166,7 @@
   <header class="phead" data-intro>
     <span class="meta">Schedule</span>
     <h1><span class="line-mask"><span>수업 시간표</span></span></h1>
-    <div class="side"><a class="ulink" id="srcLink" href="https://blog.naver.com/ojyyoga/224459405555">블로그 원문</a></div>
+    <div class="side"><a class="ulink" id="srcLink" href="https://blog.naver.com/ojyyoga">블로그 원문</a></div>
     <p class="lead">수업 일정은 예약 앱 또는 카카오톡으로 확인해 주세요.</p>
   </header>
 
@@ -281,8 +281,10 @@
     ? "새 시간표를 확인 중이에요. 수업 일정과 예약 가능 여부는 예약 앱 또는 카카오톡으로 확인해 주세요."
     : `${S.mdKo(D.SCHEDULE.from)} ${S.DOW[S.dow(D.SCHEDULE.from)]}요일부터 적용돼요. 수업은 앱으로 미리 예약해 주세요.`;
   document.title = expired ? "수업 시간표 준비 중 — 오요가" : `${D.SCHEDULE.month} 수업 시간표 — 오요가`;
+  $("srcLink").href = D.SCHEDULE.src ? D.LINKS.blog(D.SCHEDULE.src) : D.LINKS.blogHome;
+  if (!D.SCHEDULE.src) $("srcLink").textContent = "오요가 블로그";
   if (expired) {
-    $("srcLink").textContent = "지난 시간표 원문";
+    $("srcLink").textContent = D.SCHEDULE.src ? "지난 시간표 원문" : "오요가 블로그";
     for (const id of ["week", "sat"]) { $(id).hidden = true; $(id).style.display = "none"; }
   }
   if (showPoster) {
@@ -318,14 +320,14 @@
   const tdTitle = $("tdTitle");
   if (td.list.length) {
     const left = td.list.filter((c) => now.min < S.toMin(c.t) + c.len).length;
-    tdTitle.innerHTML = `오늘, ${S.mdKo(now.date)} ${wd}요일<small>${left ? `남은 수업 ${left}개` : "오늘 수업은 모두 끝났어요."}${now.date < D.SCHEDULE.from ? " 10월 시간표로 수업해요." : ""}</small>`;
+    tdTitle.innerHTML = `오늘, ${S.mdKo(now.date)} ${wd}요일<small>${left ? `남은 수업 ${left}개` : "오늘 수업은 모두 끝났어요."}${now.date < D.SCHEDULE.from ? " 지난달 시간표로 수업해요." : ""}</small>`;
     $("tdList").innerHTML = td.list.map((c) => {
       const past = now.min >= S.toMin(c.t) + c.len, isNx = nx && nx.i === 0 && nx.c.t === c.t;
       const x = [c.len !== 60 ? `${c.t}–${end(c)}` : "", c.note, c.orig ? `${c.orig} 선생님 대강` : ""].filter(Boolean).join(", ");
       return `<li class="${past ? "past" : ""}"><span class="t">${c.t}</span><b>${c.n}${isNx ? `<span class="now-tag">${nx.live ? "지금" : "다음"}</span>` : ""}</b><span class="w">${c.w}</span>${x ? `<span class="x">${x}</span>` : ""}</li>`;
     }).join("");
   } else {
-    tdTitle.innerHTML = `오늘, ${S.mdKo(now.date)} ${wd}요일<small>${td.off === "holiday" ? "오늘은 수업을 쉬어요." : td.off === "unknown" ? "이날 시간표는 아직 올라오지 않았어요." : "오늘은 수업이 없어요."}${nx ? ` 다음 수업은 ${S.whenWord(nx.i, nx.date)} ${nx.c.t} ${nx.c.n}, ${nx.c.w} 선생님이에요.` : ""}</small>`;
+    tdTitle.innerHTML = `오늘, ${S.mdKo(now.date)} ${wd}요일<small>${td.off === "holiday" ? `오늘은 ${td.why ? td.why + "으로 " : ""}수업을 쉬어요.` : td.off === "special" ? td.msg : td.off === "unknown" ? "이날 시간표는 아직 올라오지 않았어요." : "오늘은 수업이 없어요."}${nx ? ` 다음 수업은 ${S.whenWord(nx.i, nx.date)} ${nx.c.t} ${nx.c.n}, ${nx.c.w} 선생님이에요.` : ""}</small>`;
     $("tdList").remove();
   }
 
@@ -372,6 +374,7 @@
       const x = [c.len !== 60 ? `${c.t}–${end(c)}` : "", c.note, sub ? `${S.md(sub.until)}까지 ${sub.who} 선생님` : ""].filter(Boolean).join(", ");
       return `<li><div class="row"><span class="t">${c.t}</span><span class="n">${c.n}</span><span class="w">${orig}</span>${x ? `<span class="x">${x}</span>` : ""}</div></li>`;
     }).join("");
+    if (!rows.innerHTML) rows.innerHTML = `<li><div class="row"><span class="n">이날은 쉬어요.</span></div></li>`;
   }
   tabs.querySelectorAll(".day").forEach((b, k) => {
     b.addEventListener("click", () => pick(k + 1));
@@ -382,7 +385,7 @@
   }
 
   /* ---------- 토요일 ---------- */
-  $("sats").innerHTML = Object.entries(D.SAT).filter(([d]) => !expired && d >= D.SCHEDULE.from && d <= D.SCHEDULE.to).map(([d, list]) => `<article class="sat"><h3>${S.md(d)}<small>토요일</small></h3>${list ? `<ul>${list.map((c) => `<li><span class="t">${c.len !== 60 ? `${c.t}–${end(c)}` : c.t}</span><b>${c.n}</b><span class="w">${c.w}</span></li>`).join("")}</ul>` : `<p class="off">이날은 쉬어요.</p>`}</article>`).join("");
+  $("sats").innerHTML = Object.entries(D.SAT).filter(([d]) => !expired && d >= D.SCHEDULE.from && d <= D.SCHEDULE.to).map(([d, list]) => `<article class="sat"><h3>${S.md(d)}<small>토요일</small></h3>${typeof list === "string" ? `<p class="off">${list}</p>` : list ? `<ul>${list.map((c) => `<li><span class="t">${c.len !== 60 ? `${c.t}–${end(c)}` : c.t}</span><b>${c.n}</b><span class="w">${c.w}</span></li>`).join("")}</ul>` : `<p class="off">이날은 쉬어요.</p>`}</article>`).join("");
 
   /* ---------- 수업 설명 ---------- */
   const inMonth = {};
