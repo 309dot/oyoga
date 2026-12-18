@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RYT200 요가 지도자 과정 — 오요가</title>
-<meta name="description" content="오요가 아카데미 RYT200 요가 지도자 과정. 2026 하반기 제주 리트릿 과정과 서울 주말 과정의 기간, 비용, 200시간 구성을 안내해요.">
+<meta name="description" content="오요가 아카데미 RYT200 요가 지도자 과정. 2027 상반기 서울 주말 과정과 제주 리트릿 과정의 기간, 비용, 200시간 구성을 안내해요.">
 <link rel="canonical" href="https://www.oyoga.kr/academy.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오요가">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://www.oyoga.kr/academy.html">
 <meta property="og:title" content="RYT200 요가 지도자 과정 — 오요가">
-<meta property="og:description" content="오요가 아카데미 RYT200 요가 지도자 과정. 2026 하반기 제주 리트릿 과정과 서울 주말 과정의 기간, 비용, 200시간 구성을 안내해요.">
+<meta property="og:description" content="오요가 아카데미 RYT200 요가 지도자 과정. 2027 상반기 서울 주말 과정과 제주 리트릿 과정의 기간, 비용, 200시간 구성을 안내해요.">
 <meta property="og:image" content="https://www.oyoga.kr/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -191,8 +191,10 @@
         },
         {
           "@type": "CourseInstance",
-          "name": "서울 RYT200 주말 과정",
+          "name": "2027 상반기 요가 지도자 과정 (서울 주말)",
           "courseMode": "Onsite",
+          "startDate": "2027-03-07",
+          "endDate": "2027-05-23",
           "location": {
             "@id": "https://www.oyoga.kr/#business"
           }
@@ -304,7 +306,7 @@
 
   <section class="sec" id="info" aria-labelledby="infoTitle">
     <div class="sec-head">
-      <span class="meta">2026 하반기</span>
+      <span class="meta" id="infoMeta">2026 하반기</span>
       <h2 id="infoTitle">과정 안내</h2>
       <p>블로그 모집 글의 내용을 한눈에 보이게 정리했어요.</p>
     </div>
@@ -349,9 +351,9 @@
 
   <section class="sec" id="seoul" aria-labelledby="seTitle">
     <div class="sec-head">
-      <span class="meta">Seoul</span>
+      <span class="meta" id="seMeta">Seoul</span>
       <h2 id="seTitle">서울 주말 과정</h2>
-      <p>다음 서울 과정 일정은 블로그와 카카오톡 채널로 알려 드려요.</p>
+      <p id="seLead">다음 서울 과정 일정은 블로그와 카카오톡 채널로 알려 드려요.</p>
     </div>
     <div class="seoul">
       <figure><div class="ph reveal"><img src="assets/film/certs.jpg" alt="Yoga Alliance 수료증들" loading="lazy" data-par="8"></div><figcaption>수료증</figcaption></figure>
@@ -431,14 +433,29 @@
   const st = $("status");
   if (now.date < J.start) st.textContent = `시작까지 ${gap(now.date, J.start)}일`;
   else if (now.date <= J.end) { st.textContent = `지금 제주에서 진행 중, ${gap(J.start, now.date) + 1}일째`; st.classList.add("live"); }
-  else st.textContent = "이번 과정은 끝났어요. 다음 과정은 상담으로 알려 드려요.";
+  else {
+    const Se = A.seoul;
+    if (Se.start && now.date < Se.start) st.innerHTML = `제주 과정은 끝났어요. 다음은 <a class="ulink" href="#seoul">${Se.term} 서울 주말 과정</a>, ${S.mdKo(Se.start)}에 시작해요.`;
+    else st.textContent = "이번 과정은 끝났어요. 다음 과정은 상담으로 알려 드려요.";
+    $("infoMeta").textContent = "지난 과정, 2026 하반기 제주";
+  }
 
   /* 과정 안내 */
   const fact = ([k, v, s]) => `<div><dt>${k}</dt><dd>${v}${s ? `<small>${s}</small>` : ""}</dd></div>`;
   $("facts").innerHTML = J.facts.map(fact).join("");
   $("incl").innerHTML = J.includes.map((x) => `<li>${x}</li>`).join("");
   $("wellness").textContent = J.wellness;
-  $("seoulFacts").innerHTML = A.seoul.facts.map(fact).join("") + `<div><dt>원문</dt><dd><a class="ulink" href="${D.LINKS.blog(A.seoul.src)}">2026 상반기 모집 글</a></dd></div>`;
+  $("seoulFacts").innerHTML = A.seoul.facts.map(fact).join("") + `<div><dt>원문</dt><dd><a class="ulink" href="${D.LINKS.blog(A.seoul.src)}">${A.seoul.term} 모집 글</a></dd></div>`;
+  /* 서울 과정: 모집 중, 진행 중 */
+  {
+    const Se = A.seoul;
+    if (Se.start && now.date <= Se.end) {
+      $("seMeta").textContent = `Seoul, ${Se.term}`;
+      $("seLead").textContent = now.date < Se.start
+        ? `지금 모집 중이에요. ${S.mdKo(Se.start)}에 시작해요.${Se.early && now.date <= Se.early ? ` ${S.mdKo(Se.early)}까지 등록하면 5% 할인돼요.` : ""}`
+        : `지금 진행 중이에요. ${S.mdKo(Se.end)}에 마쳐요.`;
+    }
+  }
 
   /* 200시간 원: 같은 O를 배움의 비율로 나눈다 */
   const R = 170, C = 2 * Math.PI * R, GAP = 8, ring = $("ring"), svg = ring.querySelector("svg");

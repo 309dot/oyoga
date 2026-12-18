@@ -151,7 +151,7 @@
   };
   const nextK = s.next, isAcademy = nextK === "academy", n = isAcademy ? null : D.STORIES[nextK];
   const next = isAcademy
-    ? `<a class="nextup" href="academy.html" data-cursor="보기"><div class="ph reveal"><img src="${img("blog/treepose")}" alt="" loading="lazy" data-par="8"></div><div style="display:grid;gap:12px"><span class="m">이 글의 사진은 2025 제주 지도자 과정에서 찍었어요</span><b>2026 하반기 제주 리트릿 TTC</b><p>11월 8일부터 22일까지, 14박 15일. 침묵과 수련을 함께 살아 보는 시간이에요.</p></div></a>`
+    ? `<a class="nextup" href="academy.html" data-cursor="보기"><div class="ph reveal"><img src="${img("blog/treepose")}" alt="" loading="lazy" data-par="8"></div><div style="display:grid;gap:12px"><span class="m">이 글의 사진은 2025 제주 지도자 과정에서 찍었어요</span><b>2027 상반기 요가 지도자 과정</b><p>3월 7일부터 5월 23일까지, 12주 동안 매주 일요일. 지금 모집 중이에요.</p></div></a>`
     : `<a class="nextup" href="story.html?s=${nextK}" data-cursor="읽기"><div class="ph reveal"><img src="${img(n.img)}" alt="" loading="lazy" data-par="8"></div><div style="display:grid;gap:12px"><span class="m">다음 글</span><b>${n.title}</b><p>${n.lead}</p></div></a>`;
   el.innerHTML = `
     <header class="ah" data-intro>
